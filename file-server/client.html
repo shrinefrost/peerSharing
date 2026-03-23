@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>File Server — Client</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;700;800&display=swap');
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #13161d;
+      --border: #1e2330;
+      --accent: #00e5ff;
+      --accent2: #7c3aed;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --danger: #f43f5e;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    .status-pill {
+      margin-left: auto;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .status-pill.blocked {
+      background: rgba(244, 63, 94, 0.12);
+      color: var(--danger);
+      border-color: rgba(244, 63, 94, 0.25);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .search {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.85;
+    }
+
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .file-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      transition: border-color 0.2s, transform 0.15s;
+      cursor: default;
+      animation: fadeUp 0.3s ease both;
+    }
+
+    .file-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .file-icon {
+      font-size: 1.8rem;
+    }
+
+    .file-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      word-break: break-all;
+      color: var(--text);
+    }
+
+    .file-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .btn-download {
+      margin-top: auto;
+      background: rgba(0, 229, 255, 0.08);
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 255, 0.2);
+      border-radius: 7px;
+      padding: 0.5rem;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+    }
+
+    .btn-download:hover {
+      background: rgba(0, 229, 255, 0.18);
+    }
+
+    .empty {
+      grid-column: 1/-1;
+      text-align: center;
+      color: var(--muted);
+      padding: 4rem 0;
+      font-size: 0.9rem;
+    }
+
+    .error-banner {
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      color: var(--danger);
+      border-radius: 10px;
+      padding: 1.2rem 1.5rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      gap: 1.5rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">📂</div>
+    <div>
+      <h1>File<span>Server</span></h1>
+      <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">Client Portal</div>
+    </div>
+    <div class="status-pill" id="statusPill">
+      <div class="dot"></div>
+      <span id="statusText">Connected</span>
+    </div>
+  </header>
+
+  <div class="error-banner" id="errorBanner"></div>
+
+  <div class="toolbar">
+    <input class="search" type="text" id="searchBox" placeholder="Search files..." oninput="filterFiles()" />
+    <button class="btn btn-primary" onclick="loadFiles()">⟳ Refresh</button>
+  </div>
+
+  <div class="file-grid" id="fileGrid">
+    <div class="empty">Loading files…</div>
+  </div>
+
+  <footer>
+    <span id="footerCount">0 files</span>
+    <span id="footerTime"></span>
+  </footer>
+
+  <script>
+    let allFiles = [];
+
+    function getFileIcon(name) {
+      const ext = name.split('.').pop().toLowerCase();
+      const map = {
+        pdf: '📄',
+        png: '🖼️',
+        jpg: '🖼️',
+        jpeg: '🖼️',
+        gif: '🖼️',
+        webp: '🖼️',
+        mp4: '🎬',
+        mov: '🎬',
+        avi: '🎬',
+        mkv: '🎬',
+        mp3: '🎵',
+        wav: '🎵',
+        flac: '🎵',
+        zip: '🗜️',
+        rar: '🗜️',
+        '7z': '🗜️',
+        txt: '📝',
+        md: '📝',
+        js: '⚙️',
+        ts: '⚙️',
+        py: '🐍',
+        java: '☕',
+        cpp: '🔧',
+        c: '🔧',
+        html: '🌐',
+        css: '🎨',
+        xls: '📊',
+        xlsx: '📊',
+        csv: '📊',
+        doc: '📋',
+        docx: '📋',
+        ppt: '📊',
+        pptx: '📊',
+      };
+      return map[ext] || '📦';
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function formatDate(iso) {
+      return new Date(iso).toLocaleDateString(undefined, {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
+    async function loadFiles() {
+      const grid = document.getElementById('fileGrid');
+      grid.innerHTML = '<div class="empty">Fetching files…</div>';
+      hideError();
+
+      try {
+        const res = await fetch('/files');
+        if (res.status === 403) {
+          showBlocked();
+          return;
+        }
+        allFiles = await res.json();
+        renderFiles(allFiles);
+        document.getElementById('footerTime').textContent = 'Last refreshed: ' + new Date().toLocaleTimeString();
+      } catch (e) {
+        showError('Could not reach the server. Make sure you are on the same network.');
+      }
+    }
+
+    function renderFiles(files) {
+      const grid = document.getElementById('fileGrid');
+      document.getElementById('footerCount').textContent = files.length + ' file' + (files.length !== 1 ? 's' : '');
+
+      if (files.length === 0) {
+        grid.innerHTML = '<div class="empty">No files available on the server yet.</div>';
+        return;
+      }
+
+      grid.innerHTML = files.map((f, i) => `
+      <div class="file-card" style="animation-delay:${i * 40}ms">
+        <div class="file-icon">${getFileIcon(f.name)}</div>
+        <div class="file-name">${f.name}</div>
+        <div class="file-meta">
+          <span>Size: ${formatSize(f.size)}</span>
+          <span>Modified: ${formatDate(f.modified)}</span>
+        </div>
+        <a class="btn-download" href="/files/${encodeURIComponent(f.name)}" download>⬇ Download</a>
+      </div>
+    `).join('');
+    }
+
+    function filterFiles() {
+      const q = document.getElementById('searchBox').value.toLowerCase();
+      renderFiles(allFiles.filter(f => f.name.toLowerCase().includes(q)));
+    }
+
+    function showBlocked() {
+      document.getElementById('statusPill').className = 'status-pill blocked';
+      document.getElementById('statusText').textContent = 'Blocked';
+      showError('🚫 Your IP has been blocked by the server administrator. You cannot access files.');
+      document.getElementById('fileGrid').innerHTML = '';
+    }
+
+    function showError(msg) {
+      const b = document.getElementById('errorBanner');
+      b.textContent = msg;
+      b.style.display = 'block';
+    }
+
+    function hideError() {
+      document.getElementById('errorBanner').style.display = 'none';
+      document.getElementById('statusPill').className = 'status-pill';
+      document.getElementById('statusText').textContent = 'Connected';
+    }
+
+    loadFiles();
+    setInterval(loadFiles, 15000); // auto-refresh every 15s
+  </script>
+</body>
+
+</html>

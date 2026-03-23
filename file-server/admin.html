@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>File Server — Admin</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;700;800&display=swap');
+
+    :root {
+      --bg: #0a0c10;
+      --surface: #11141b;
+      --border: #1a1f2e;
+      --accent: #f59e0b;
+      --red: #f43f5e;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --text: #e2e8f0;
+      --muted: #4b5563;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--accent), #ef4444);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    .tag {
+      margin-left: auto;
+      padding: 0.3rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    @media(max-width: 700px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      text-align: left;
+      padding: 0 0 0.7rem;
+    }
+
+    td {
+      padding: 0.55rem 0;
+      border-top: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .badge-active {
+      background: rgba(16, 185, 129, .12);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, .25);
+    }
+
+    .badge-blocked {
+      background: rgba(244, 63, 94, .12);
+      color: var(--red);
+      border: 1px solid rgba(244, 63, 94, .25);
+    }
+
+    .btn {
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-block {
+      background: rgba(244, 63, 94, .12);
+      color: var(--red);
+      border: 1px solid rgba(244, 63, 94, .25);
+    }
+
+    .btn-unblock {
+      background: rgba(16, 185, 129, .12);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, .25);
+    }
+
+    .btn-block:hover {
+      background: rgba(244, 63, 94, .25);
+    }
+
+    .btn-unblock:hover {
+      background: rgba(16, 185, 129, .25);
+    }
+
+    .manual-block {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .inp {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.55rem 0.9rem;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .inp:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.85;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1.2rem;
+      font-size: 0.82rem;
+      display: none;
+      animation: slideIn 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .refresh-btn {
+      margin-left: auto;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 0.3rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .refresh-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .empty-row td {
+      color: var(--muted);
+      font-style: italic;
+      text-align: center;
+      padding: 1.5rem 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">🛡️</div>
+    <div>
+      <h1>File<span>Server</span> Admin</h1>
+      <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">Server Control Panel</div>
+    </div>
+    <span class="tag">Admin</span>
+  </header>
+
+  <div class="grid">
+
+    <!-- Connected Clients -->
+    <div class="card">
+      <div class="card-title">
+        👥 Connected Clients
+        <button class="refresh-btn" onclick="loadClients()">⟳ Refresh</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>IP Address</th>
+            <th>Requests</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="clientsBody">
+          <tr class="empty-row">
+            <td colspan="4">Loading…</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Manual block by IP -->
+      <div class="manual-block">
+        <input class="inp" id="manualIP" placeholder="Enter IP to block (e.g. 192.168.1.5)" />
+        <button class="btn btn-primary" onclick="manualBlock()">Block</button>
+      </div>
+    </div>
+
+    <!-- Blocked IPs -->
+    <div class="card">
+      <div class="card-title">🚫 Blocked IPs</div>
+      <table>
+        <thead>
+          <tr>
+            <th>IP Address</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="blockedBody">
+          <tr class="empty-row">
+            <td colspan="2">Loading…</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    async function loadClients() {
+      const res = await fetch('/admin/clients');
+      const clients = await res.json();
+      const tbody = document.getElementById('clientsBody');
+
+      if (clients.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="4">No clients seen yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = clients.map(c => `
+      <tr>
+        <td style="font-size:0.78rem">${c.ip}</td>
+        <td>${c.requestCount}</td>
+        <td><span class="badge ${c.blocked ? 'badge-blocked' : 'badge-active'}">${c.blocked ? 'Blocked' : 'Active'}</span></td>
+        <td>
+          ${c.blocked
+            ? `<button class="btn btn-unblock" onclick="unblock('${c.ip}')">Unblock</button>`
+            : `<button class="btn btn-block"   onclick="block('${c.ip}')">Block</button>`
+          }
+        </td>
+      </tr>
+    `).join('');
+    }
+
+    async function loadBlocked() {
+      const res = await fetch('/admin/blocked');
+      const ips = await res.json();
+      const tbody = document.getElementById('blockedBody');
+
+      if (ips.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="2">No IPs blocked</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = ips.map(ip => `
+      <tr>
+        <td>${ip}</td>
+        <td><button class="btn btn-unblock" onclick="unblock('${ip}')">Unblock</button></td>
+      </tr>
+    `).join('');
+    }
+
+    async function block(ip) {
+      await fetch('/admin/block', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          ip
+        })
+      });
+      toast(`Blocked ${ip}`);
+      refresh();
+    }
+
+    async function unblock(ip) {
+      await fetch('/admin/unblock', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          ip
+        })
+      });
+      toast(`Unblocked ${ip}`);
+      refresh();
+    }
+
+    async function manualBlock() {
+      const ip = document.getElementById('manualIP').value.trim();
+      if (!ip) return;
+      await block(ip);
+      document.getElementById('manualIP').value = '';
+    }
+
+    function refresh() {
+      loadClients();
+      loadBlocked();
+    }
+
+    let toastTimer;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    refresh();
+    setInterval(refresh, 10000);
+  </script>
+</body>
+
+</html>
